@@ -26,7 +26,7 @@ python -m awakening
 
 Run tests: `python -m pytest`
 
-## Persistent memory
+## Desktop GUI\n\nLaunch the native desktop app (Tkinter, no extra dependencies):\n\n```bash\npython -m awakening.gui\n# or, after installation:\nawakening-gui\n```\n\nThe GUI includes an overview dashboard, observation publisher, cognitive-cycle runner, episodic-memory browser, and operational self-model viewer. It runs locally and uses the same SQLite memory store as the core. On Windows, use a standard Python installer that includes Tcl/Tk.\n\n## Persistent memory
 By default, episodic records are stored in `.awakening/episodes.sqlite3` (SQLite, standard library). Set `AWAKENING_HOME` to choose another data directory. For isolated tests or temporary sessions, pass `memory_path=":memory:"` to `AwakeningCore`. The memory API supports `remember()`, `recent()`, filtering by event kind, and bounded retention.
 
 ## Research phases
