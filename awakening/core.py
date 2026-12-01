@@ -36,7 +36,9 @@ class AwakeningCore:
         for event in attended:
             self.memory.remember(event.to_dict())
             prediction = self.world_model.predict(event.kind)
-            self.metacognition.record(prediction_error=0.0 if prediction == event.kind else 1.0)
+            error = 0.0 if prediction == event.kind else 1.0
+            self.metacognition.record(prediction_error=error)
+            self.world_model.record_error(event.kind, prediction, error)
             self.world_model.learn(event.kind)
         self.self_model.update(cycle=self.cycle, attended_count=len(attended))
         return CognitiveSnapshot(
