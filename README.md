@@ -26,6 +26,9 @@ python -m awakening
 
 Run tests: `python -m pytest`
 
+## Persistent memory
+By default, episodic records are stored in `.awakening/episodes.sqlite3` (SQLite, standard library). Set `AWAKENING_HOME` to choose another data directory. For isolated tests or temporary sessions, pass `memory_path=":memory:"` to `AwakeningCore`. The memory API supports `remember()`, `recent()`, filtering by event kind, and bounded retention.
+
 ## Research phases
 1. **F0 — Foundations:** definitions, hypotheses, ethics, and experimental protocol.
 2. **F1 — Cognitive core:** event stream, workspace, scheduler, and state snapshots.
