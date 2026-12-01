@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "project-awakening"
+version = "0.1.0"
+description = "A lightweight, inspectable experimental cognitive architecture"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "PROJECT AWAKENING contributors" }]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=7.0"]
+
+[project.scripts]
+awakening = "awakening.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["awakening*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
