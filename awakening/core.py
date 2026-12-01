@@ -18,9 +18,9 @@ class CognitiveSnapshot:
 
 class AwakeningCore:
     """A deterministic, CPU-light baseline; not a model of phenomenal experience."""
-    def __init__(self, workspace_capacity: int = 16) -> None:
+    def __init__(self, workspace_capacity: int = 16, memory_path: str | None = None) -> None:
         self.workspace = GlobalWorkspace(capacity=workspace_capacity)
-        self.memory = EpisodicMemory()
+        self.memory = EpisodicMemory(db_path=memory_path)
         self.self_model = SelfModel()
         self.metacognition = Metacognition()
         self.world_model = WorldModel()
