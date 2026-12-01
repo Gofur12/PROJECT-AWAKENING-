@@ -42,7 +42,7 @@ python -m awakening.gui
 awakening-gui
 ```
 
-The GUI includes an overview dashboard, observation publisher, cognitive-cycle runner, episodic-memory browser, and operational self-model viewer. It runs locally and uses the same SQLite memory store as the core. On Windows, use a standard Python installer that includes Tcl/Tk.
+The GUI includes an overview dashboard, observation publisher, cognitive-cycle runner, episodic-memory browser, and operational self-model viewer. The **Advanced Lab** adds an optional local Ollama chat, image metadata inspection and optional local vision-model analysis, a small online classifier, optional text-to-speech, and a permission-gated local agent. It uses the same SQLite memory store as the core. On Windows, use a standard Python installer that includes Tcl/Tk.
 
 ## Persistent memory
 By default, episodic records are stored in `.awakening/episodes.sqlite3` (SQLite, standard library). Set `AWAKENING_HOME` to choose another data directory. For isolated tests or temporary sessions, pass `memory_path=":memory:"` to `AwakeningCore`. The memory API supports `remember()`, `recent()`, filtering by event kind, and bounded retention.
@@ -65,3 +65,13 @@ By default, episodic records are stored in `.awakening/episodes.sqlite3` (SQLite
 - Do not design experiments intended to cause suffering.
 
 See [docs/RESEARCH_PLAN.md](docs/RESEARCH_PLAN.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), and [docs/ETHICS.md](docs/ETHICS.md).
+
+## Optional advanced capabilities
+
+- **Local conversation:** install [Ollama](https://ollama.com), start it locally, and download a small model (for example `ollama pull llama3.2:1b`). Open Advanced Lab → Local AI Chat. The app restricts this bridge to loopback addresses; it does not call a cloud API.
+- **Image perception:** image metadata works without a model. For semantic image descriptions, install a compatible Ollama vision model (for example `ollama pull llava:7b`) and use Advanced Lab → Vision. Large vision models may exceed low-RAM computers.
+- **Online learning:** train a tiny inspectable classifier using labeled numeric feature examples. Its weights are saved locally in `learning.json`. This is not general-purpose neural intelligence.
+- **Voice output:** optional. Install `pip install pyttsx3` in a Python installation; the packaged EXE does not bundle a speech engine by default.
+- **Safe agent:** can propose only local memory and cognitive-cycle operations. Each action requires manual approval; arbitrary shell commands, account access, and external actions are not supported.
+
+These are modular capabilities, not evidence of consciousness. Speech recognition, autonomous self-modification, unrestricted agents, and a trained general-purpose neural model are not included.
