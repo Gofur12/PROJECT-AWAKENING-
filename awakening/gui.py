@@ -24,7 +24,7 @@ class AwakeningDesktop:
         self.root.title("PROJECT AWAKENING")
         self.root.geometry("1120x740")
         self.root.minsize(900, 620)
-        self.core = AwakeningCore()
+        app_data = Path(os.environ.get("APPDATA", str(Path.home()))) / "PROJECT-AWAKENING"\n        os.environ.setdefault("AWAKENING_HOME", str(app_data))\n        self.core = AwakeningCore()
         self._style()
         self._build()
         self.refresh()
