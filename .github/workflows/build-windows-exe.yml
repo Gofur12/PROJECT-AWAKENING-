@@ -24,7 +24,7 @@ jobs:
           python -m pip install pyinstaller
       - name: Build standalone desktop executable
         run: |
-          pyinstaller --noconfirm --clean --onefile --windowed --name PROJECT-AWAKENING --hidden-import tkinter --hidden-import tkinter.ttk --hidden-import tkinter.messagebox -m awakening.gui
+          pyinstaller --noconfirm --clean --onefile --windowed --name PROJECT-AWAKENING --hidden-import tkinter --hidden-import tkinter.ttk --hidden-import tkinter.messagebox run_gui.py
       - name: Package executable
         shell: pwsh
         run: |
