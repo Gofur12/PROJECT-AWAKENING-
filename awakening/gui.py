@@ -8,6 +8,11 @@ import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
 from .core import AwakeningCore
+from .agent import SafeAgent
+from .conversation import LocalAssistant
+from .learning import OnlineLearner
+from .vision import image_info, analyze_with_local_vision
+from .voice import VoiceOutput
 
 
 BG = "#0b1020"
@@ -26,6 +31,10 @@ class AwakeningDesktop:
         self.root.geometry("1120x740")
         self.root.minsize(900, 620)
         app_data = Path(os.environ.get("APPDATA", str(Path.home()))) / "PROJECT-AWAKENING"\n        os.environ.setdefault("AWAKENING_HOME", str(app_data))\n        self.core = AwakeningCore()
+        self.assistant = LocalAssistant()
+        self.learner = OnlineLearner(str(app_data / "learning.json"))
+        self.voice = VoiceOutput()
+        self.agent = SafeAgent(self.core)
         self._style()
         self._build()
         self.refresh()
@@ -62,6 +71,7 @@ class AwakeningDesktop:
         header = ttk.Frame(self.root, padding=(24, 18, 24, 12))
         header.pack(fill="x")
         ttk.Label(header, text="PROJECT AWAKENING", style="Heading.TLabel").pack(side="left")
+        ttk.Button(header, text="Open Advanced Lab", command=self.open_advanced_lab).pack(side="right", padx=12)
         ttk.Label(header, text="EXPERIMENTAL COGNITIVE SYSTEM  •  DESKTOP", style="Muted.TLabel").pack(side="right", pady=(9, 0))
 
         self.tabs = ttk.Notebook(self.root)
@@ -153,6 +163,93 @@ class AwakeningDesktop:
         ttk.Label(self.self_tab, text="Inspectable system state — not a claim of inner experience.", style="Muted.TLabel").pack(anchor="w", pady=(3, 14))
         self.self_text = tk.Text(self.self_tab, bg=PANEL, fg=TEXT, relief="flat", padx=16, pady=14, font=("Consolas", 10), wrap="word")
         self.self_text.pack(fill="both", expand=True)
+
+
+    def open_advanced_lab(self) -> None:
+        win = tk.Toplevel(self.root)
+        win.title("AWAKENING — Advanced Lab")
+        win.geometry("900x650")
+        tabs = ttk.Notebook(win); tabs.pack(fill="both", expand=True, padx=12, pady=12)
+
+        chat = ttk.Frame(tabs, padding=12); tabs.add(chat, text="Local AI Chat")
+        ttk.Label(chat, text="Ollama local only — install Ollama and pull a model first.").pack(anchor="w")
+        model = tk.StringVar(value=self.assistant.model)
+        ttk.Entry(chat, textvariable=model).pack(fill="x", pady=5)
+        output = tk.Text(chat, bg=PANEL, fg=TEXT, wrap="word"); output.pack(fill="both", expand=True, pady=6)
+        prompt = ttk.Entry(chat); prompt.pack(fill="x")
+        def send():
+            msg=prompt.get().strip()
+            if not msg: return
+            prompt.delete(0,"end"); output.insert("end","YOU: "+msg+"\n")
+            self.assistant.model=model.get().strip()
+            try:
+                answer=self.assistant.chat(msg); output.insert("end","AWAKENING: "+answer+"\n\n")
+                self.last_answer=answer
+            except Exception as exc: output.insert("end","ERROR: "+str(exc)+"\n")
+        row=ttk.Frame(chat); row.pack(fill="x")
+        ttk.Button(row,text="Send",command=send).pack(side="left")
+        ttk.Button(row,text="Speak last answer",command=lambda: self._speak_last()).pack(side="left",padx=8)
+
+        vision=ttk.Frame(tabs,padding=12); tabs.add(vision,text="Vision")
+        path=tk.StringVar()
+        ttk.Entry(vision,textvariable=path).pack(fill="x")
+        result=tk.Text(vision,bg=PANEL,fg=TEXT,wrap="word"); result.pack(fill="both",expand=True,pady=8)
+        def browse():
+            p=filedialog.askopenfilename(filetypes=[("Images","*.png *.jpg *.jpeg *.webp *.bmp")])
+            if p: path.set(p)
+        def inspect():
+            try: result.insert("end",json.dumps(image_info(path.get()),indent=2)+"\n")
+            except Exception as exc: messagebox.showerror("Vision",str(exc))
+        def analyze():
+            try:
+                text=analyze_with_local_vision(path.get()); result.insert("end","LOCAL MODEL: "+text+"\n")
+                self.core.observe("image_analysis",{"description":text},0.9)
+            except Exception as exc: messagebox.showerror("Vision model",str(exc))
+        row=ttk.Frame(vision); row.pack(fill="x")
+        ttk.Button(row,text="Browse",command=browse).pack(side="left")
+        ttk.Button(row,text="Inspect metadata",command=inspect).pack(side="left",padx=6)
+        ttk.Button(row,text="Analyze with local vision model",command=analyze).pack(side="left")
+
+        learning=ttk.Frame(tabs,padding=12); tabs.add(learning,text="Learning")
+        ttk.Label(learning,text="Train a small online classifier using labeled numeric examples.").pack(anchor="w")
+        features=ttk.Entry(learning); features.insert(0,'{"curiosity":0.8,"urgency":0.2}'); features.pack(fill="x",pady=5)
+        label=ttk.Entry(learning); label.insert(0,"explore"); label.pack(fill="x",pady=5)
+        status=ttk.Label(learning,text=""); status.pack(anchor="w",pady=8)
+        def train():
+            try:
+                values=json.loads(features.get())
+                if not isinstance(values,dict) or not all(isinstance(v,(int,float)) for v in values.values()): raise ValueError("Features must be numeric JSON.")
+                self.learner.learn(values,label.get().strip())
+                status.configure(text=json.dumps(self.learner.snapshot()))
+            except Exception as exc: messagebox.showerror("Learning",str(exc))
+        ttk.Button(learning,text="Train example",command=train).pack(anchor="w")
+        status.configure(text=json.dumps(self.learner.snapshot()))
+
+        agent=ttk.Frame(tabs,padding=12); tabs.add(agent,text="Safe Agent")
+        ttk.Label(agent,text="Only local allowlisted actions; manual approval is required.").pack(anchor="w")
+        operation=tk.StringVar(value="remember_note")
+        ttk.Combobox(agent,textvariable=operation,state="readonly",values=list(SafeAgent.ALLOWED)).pack(fill="x",pady=5)
+        description=ttk.Entry(agent); description.insert(0,"Save a note"); description.pack(fill="x",pady=5)
+        log=tk.Text(agent,bg=PANEL,fg=TEXT); log.pack(fill="both",expand=True,pady=8)
+        def propose():
+            try:
+                action=self.agent.propose(description.get(),operation.get())
+                log.insert("end","PENDING: "+action.description+" — click Approve to execute\n")
+            except Exception as exc: messagebox.showerror("Agent",str(exc))
+        def approve():
+            for i,a in enumerate(self.agent.pending):
+                if not a.approved:
+                    try: log.insert("end","RESULT: "+self.agent.approve(i)+"\n"); self.refresh()
+                    except Exception as exc: messagebox.showerror("Agent",str(exc))
+                    return
+            messagebox.showinfo("Agent","No pending action.")
+        row=ttk.Frame(agent); row.pack(fill="x")
+        ttk.Button(row,text="Propose",command=propose).pack(side="left")
+        ttk.Button(row,text="Approve pending action",command=approve).pack(side="left",padx=8)
+
+    def _speak_last(self) -> None:
+        try: self.voice.speak(getattr(self,"last_answer","No answer yet."))
+        except Exception as exc: messagebox.showwarning("Voice unavailable",str(exc))
 
     def publish(self) -> None:
         kind = self.kind_var.get().strip()
