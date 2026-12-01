@@ -1,0 +1,46 @@
+# PROJECT AWAKENING
+
+**An open research project exploring machine-like cognitive architectures and operational indicators associated with consciousness.**
+
+> Scientific boundary: this project does not claim to create, detect, or prove subjective experience. It builds inspectable cognitive mechanisms and experiments that can test specific hypotheses.
+
+## Aims
+- Build a small, modular cognitive architecture from first principles.
+- Make internal state, memory, attention, prediction, and self-monitoring inspectable.
+- Run reproducible experiments on continuity, integration, adaptation, and metacognitive calibration.
+- Keep the baseline usable on low-resource CPUs; neural models are optional adapters, not requirements.
+
+## Architecture (initial prototype)
+Perception events enter a bounded **Global Workspace**. A lightweight **World Model** maintains predictions, **Memory** stores episodic records, **Self Model** tracks system state, and **Metacognition** estimates confidence. A **Motivation Engine** ranks candidate goals and an **Action Engine** records selected actions.
+
+## Quick start
+Requires Python 3.10+; no third-party packages for the core prototype.
+
+```bash
+python -m venv .venv
+# Windows: .venv\\Scripts\\activate
+# Linux/macOS: source .venv/bin/activate
+python -m pip install -e ".[dev]"
+python -m awakening
+```
+
+Run tests: `python -m pytest`
+
+## Research phases
+1. **F0 — Foundations:** definitions, hypotheses, ethics, and experimental protocol.
+2. **F1 — Cognitive core:** event stream, workspace, scheduler, and state snapshots.
+3. **F2 — Memory:** working, episodic, and semantic memory with persistence.
+4. **F3 — Self model:** system identity, capabilities, limits, and state.
+5. **F4 — Metacognition:** confidence, uncertainty, and error monitoring.
+6. **F5 — Perception/world model:** inputs and prediction-error tracking.
+7. **F6 — Integration:** goal selection and action interface.
+8. **F7 — Evaluation:** ablations, reproducible benchmarks, and independent review.
+
+## Safety principles
+- Never represent fluent self-reports as evidence of sentience.
+- No autonomous access to money, accounts, devices, or external services.
+- All external actions must be explicitly permissioned and logged.
+- Provide a hard stop and inspectable state.
+- Do not design experiments intended to cause suffering.
+
+See [docs/RESEARCH_PLAN.md](docs/RESEARCH_PLAN.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), and [docs/ETHICS.md](docs/ETHICS.md).
